@@ -79,6 +79,7 @@ BOARD_KERNEL_IMAGE_NAME := Image
 BOARD_KERNEL_PAGESIZE := 4096
 BOARD_KERNEL_BASE := 0x00000000
 TARGET_KERNEL_VERSION := 6.6
+TARGET_KERNEL_CLANG_VERSION := r547379
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
 
 TARGET_KERNEL_SOURCE := kernel/motorola/sm6450
@@ -181,6 +182,9 @@ TARGET_KERNEL_EXT_MODULES += \
 BOARD_USES_METADATA_PARTITION := true
 
 # Partitions
+ifneq ($(TARGET_DISABLES_GMS),true)
+WITHOUT_RESERVED_SIZE := true
+endif
 -include vendor/lineage/config/BoardConfigReservedSize.mk
 
 BOARD_FLASH_BLOCK_SIZE := 131072 # (BOARD_KERNEL_PAGESIZE * 32)
@@ -213,12 +217,12 @@ BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 TARGET_RECOVERY_FSTAB := $(COMMON_PATH)/init/fstab.qcom
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_USERIMAGES_USE_F2FS := true
+$(call soong_config_set,ufsbsg,ufsframework,bsg)
 
 # RIL
 ENABLE_VENDOR_RIL_SERVICE := true
 
 # SELinux
-include device/qcom/sepolicy_vndr/SEPolicy.mk
 include hardware/motorola/sepolicy/qti/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/vendor
 include device/lineage/sepolicy/libperfmgr/sepolicy.mk
@@ -251,3 +255,8 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
 
 # Include the proprietary files BoardConfig.
 include vendor/motorola/sm6450-common/BoardConfigVendor.mk
+
+# Include QCOM CAF and kernel/Soong helpers
+include hardware/qcom-caf/common/BoardConfigQcom.mk
+include vendor/lineage/config/BoardConfigKernel.mk
+include vendor/lineage/config/BoardConfigSoong.mk
